@@ -11,18 +11,19 @@ API_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
 OUTPUT_FILE = "giveaways.json"
 
 SEARCH_QUERIES = [
-    '"giveaway" (monitor OR controller OR keyboard OR mouse OR phone) (global OR worldwide OR india)',
-    '("gleam.io" OR "sweepwidget.com" OR "kingsumo.com") (gaming OR tech) giveaway',
+    "tech giveaway worldwide OR global OR india",
+    "gaming gear giveaway monitor OR controller OR keyboard OR mouse",
+    "gleam.io giveaway pc OR phone OR headset OR mouse",
 ]
 
-# Free RSS feeds: GiveawayBase + Google News searches for Gleam/SweepWidget/KingSumo
+# (Source label, feed URL, default eligibility when feed/query already filters by region)
 RSS_FEEDS = [
-    ("GiveawayBase", "https://giveawaybase.com/category/india/feed/"),
-    ("GiveawayBase", "https://giveawaybase.com/category/technology/feed/"),
-    ("GiveawayBase", "https://giveawaybase.com/category/pc/feed/"),
-    ("Gleam", "https://news.google.com/rss/search?q=site:gleam.io+(monitor+OR+controller+OR+keyboard+OR+mouse+OR+phone+OR+gpu+OR+pc)+(worldwide+OR+global+OR+india)&hl=en-IN&gl=IN&ceid=IN:en"),
-    ("SweepWidget", "https://news.google.com/rss/search?q=site:sweepwidget.com+(tech+OR+gaming+OR+phone+OR+pc+OR+controller)+(worldwide+OR+global+OR+india)&hl=en-IN&gl=IN&ceid=IN:en"),
-    ("KingSumo", "https://news.google.com/rss/search?q=site:kingsumo.com+(tech+OR+gaming+OR+hardware+OR+phone)+(worldwide+OR+global+OR+india)&hl=en-IN&gl=IN&ceid=IN:en"),
+    ("GiveawayBase", "https://giveawaybase.com/category/india/feed/", "India"),
+    ("GiveawayBase", "https://giveawaybase.com/category/technology/feed/", "Check"),
+    ("GiveawayBase", "https://giveawaybase.com/category/pc/feed/", "Check"),
+    ("Gleam", "https://news.google.com/rss/search?q=site:gleam.io+(giveaway)+(worldwide+OR+global+OR+india)&hl=en-IN&gl=IN&ceid=IN:en", "Worldwide"),
+    ("SweepWidget", "https://news.google.com/rss/search?q=site:sweepwidget.com+(giveaway)+(worldwide+OR+global+OR+india)&hl=en-IN&gl=IN&ceid=IN:en", "Worldwide"),
+    ("KingSumo", "https://news.google.com/rss/search?q=site:kingsumo.com+(giveaway)+(worldwide+OR+global+OR+india)&hl=en-IN&gl=IN&ceid=IN:en", "Worldwide"),
 ]
 
 EXCLUDE_KEYWORDS = [
@@ -34,10 +35,12 @@ EXCLUDE_KEYWORDS = [
 ]
 
 HARDWARE_KEYWORDS = [
-    "monitor", "phone", "smartphone", "controller", "gamepad", "keyboard",
-    "mouse", "headset", "headphone", "iem", "earbud", "earphone", "gpu",
-    "graphics card", "laptop", "pc", "chair", "mic", "microphone", "desk",
-    "mousepad", "oled", "ssd", "rtx", "hardware", "tablet", "kindle", "console"
+    "monitor", "phone", "smartphone", "iphone", "samsung", "pixel", "oneplus",
+    "controller", "gamepad", "keyboard", "mouse", "headset", "headphone",
+    "iem", "earbud", "earphone", "audio", "gpu", "graphics card", "laptop",
+    "pc", "gaming", "chair", "mic", "microphone", "desk", "mousepad", "oled",
+    "ssd", "rtx", "amd", "nvidia", "hardware", "tablet", "kindle", "console",
+    "switch", "ps5", "playstation", "xbox", "watch", "speaker", "tech", "gadget"
 ]
 
 DIRECT_PLATFORM_PATTERNS = [
@@ -47,7 +50,6 @@ DIRECT_PLATFORM_PATTERNS = [
     ("ViralSweep", re.compile(r"https?://(?:www\.)?viralsweep\.com/sweeps/full/[A-Za-z0-9_-]+")),
 ]
 
-# Higher number = preferred link when duplicates collide
 SOURCE_PRIORITY = {
     "Gleam": 4,
     "SweepWidget": 4,
@@ -69,7 +71,7 @@ STOP_WORDS = {
 def http_get(url):
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "Mozilla/5.0 (compatible; GiveawayTrackerBot/1.0)"}
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
     )
     with urllib.request.urlopen(req, timeout=20) as resp:
         return resp.read().decode("utf-8", errors="ignore")
@@ -83,8 +85,7 @@ def yt_get(endpoint, params):
 
 def normalize_url(url):
     url = (url or "").split("?")[0].rstrip("/").lower()
-    url = re.sub(r"^https?://(?:www\.)?", "", url)
-    return url
+    return re.sub(r"^https?://(?:www\.)?", "", url)
 
 
 def clean_title_for_match(title):
@@ -96,15 +97,11 @@ def clean_title_for_match(title):
 def is_duplicate(new_item, existing_item):
     if normalize_url(new_item.get("url", "")) == normalize_url(existing_item.get("url", "")):
         return True
-
     t1 = clean_title_for_match(new_item.get("title", ""))
     t2 = clean_title_for_match(existing_item.get("title", ""))
     if t1 and t2:
-        if t1 == t2:
+        if t1 == t2 or SequenceMatcher(None, t1, t2).ratio() >= 0.80:
             return True
-        if SequenceMatcher(None, t1, t2).ratio() >= 0.80:
-            return True
-
     return False
 
 
@@ -133,14 +130,17 @@ def extract_direct_platform(text):
 
 def fetch_rss_items():
     results = []
-    for default_source, feed_url in RSS_FEEDS:
+    for default_source, feed_url, default_elig in RSS_FEEDS:
         try:
             xml = http_get(feed_url)
         except Exception as e:
-            print(f"Skipping {default_source} ({feed_url}): {e}")
+            print(f"[RSS ERROR] {default_source}: {e}")
             continue
 
-        for block in re.findall(r"<item>(.*?)</item>", xml, flags=re.S):
+        blocks = re.findall(r"<item>(.*?)</item>", xml, flags=re.S)
+        kept = 0
+
+        for block in blocks:
             title_m = re.search(r"<title>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</title>", block, flags=re.S)
             link_m = re.search(r"<link>(.*?)</link>", block, flags=re.S)
             desc_m = re.search(r"<description>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</description>", block, flags=re.S)
@@ -155,13 +155,18 @@ def fetch_rss_items():
 
             if any(bad in combined for bad in EXCLUDE_KEYWORDS):
                 continue
-            if not any(hw in combined for hw in HARDWARE_KEYWORDS):
+
+            # Trust GiveawayBase India feed items unless explicitly excluded; others need a hardware match
+            is_india_feed = default_elig == "India"
+            if not is_india_feed and not any(hw in combined for hw in HARDWARE_KEYWORDS):
                 continue
 
             if "india" in combined:
                 eligibility = "India"
             elif any(w in combined for w in ["worldwide", "global", "international"]):
                 eligibility = "Worldwide"
+            elif default_elig in ("India", "Worldwide"):
+                eligibility = default_elig
             else:
                 continue
 
@@ -178,16 +183,19 @@ def fetch_rss_items():
                 "creator": default_source,
                 "addedAt": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             })
+            kept += 1
+
+        print(f"[RSS] {default_source} ({default_elig}): {len(blocks)} raw -> {kept} kept")
 
     return results
 
 
 def fetch_youtube_items():
     if not API_KEY:
-        print("YOUTUBE_API_KEY is missing. Skipping YouTube fetch.")
+        print("[YouTube] YOUTUBE_API_KEY is missing. Skipping.")
         return []
 
-    published_after = (datetime.now(timezone.utc) - timedelta(days=14)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    published_after = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
     video_ids = set()
 
     for query in SEARCH_QUERIES:
@@ -205,9 +213,10 @@ def fetch_youtube_items():
                 if vid:
                     video_ids.add(vid)
         except Exception as e:
-            print(f"YouTube search error: {e}")
+            print(f"[YouTube ERROR] {e}")
 
     if not video_ids:
+        print("[YouTube] 0 video IDs returned.")
         return []
 
     details = yt_get("videos", {
@@ -253,6 +262,7 @@ def fetch_youtube_items():
             "addedAt": published,
         })
 
+    print(f"[YouTube] {len(video_ids)} videos checked -> {len(results)} kept")
     return results
 
 
