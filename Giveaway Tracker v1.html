@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giveaway Hub — Auto-Synced India Tech &amp; Gaming</title>
+  <style>
+    :root {
+      --bg: #0c0e12;
+      --surface: #14171f;
+      --surface-hover: #1b1f2a;
+      --border: #252a36;
+      --text: #e6e9ef;
+      --text-muted: #939cad;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --slate-bg: rgba(148, 163, 184, 0.14);
+      --radius: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 16px 44px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .title-group p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .sync-badge.is-live .sync-dot {
+      background: var(--green);
+    }
+
+    /* Buttons & Inputs */
+    button, .btn {
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    button:hover, .btn:hover {
+      background: var(--surface-hover);
+      border-color: #373f50;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-danger {
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: var(--red-bg);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    input, select {
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--text);
+      background: #0a0c10;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Public Search Launchers */
+    .launchers-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .launchers-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-right: 4px;
+    }
+
+    .launchers-bar .btn-sm {
+      background: #0e1117;
+    }
+
+    /* Quick Add Modal / Bar */
+    .add-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .add-panel.open {
+      display: block;
+    }
+
+    .add-panel h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Search Row */
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-row input[type="search"] {
+      flex: 1 1 280px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Stats line */
+    .stats-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    /* Giveaway Cards */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card.is-entered {
+      border-left: 3px solid var(--green);
+    }
+
+    .card.is-dismissed {
+      opacity: 0.55;
+    }
+
+    .card-main {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .card-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .card-notes {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      background: var(--slate-bg);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .badge-gleam { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+    .badge-youtube { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .badge-reddit { background: rgba(249, 115, 22, 0.16); color: #fdba74; }
+    .badge-x { background: rgba(148, 163, 184, 0.2); color: #e2e8f0; }
+    .badge-instagram { background: rgba(236, 72, 153, 0.16); color: #f9a8d4; }
+    .badge-other { background: var(--slate-bg); color: var(--text-muted); }
+
+    .badge-worldwide { background: rgba(59, 130, 246, 0.14); color: #93c5fd; }
+    .badge-india { background: var(--green-bg); color: #86efac; }
+    .badge-check { background: var(--amber-bg); color: #fcd34d; }
+
+    .badge-soon { background: var(--amber-bg); color: #fcd34d; }
+    .badge-expired { background: var(--red-bg); color: #fca5a5; }
+    .badge-entered { background: var(--green-bg); color: #86efac; }
+    .badge-manual { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .footer-tools {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .footer-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #1b202b;
+      color: var(--text);
+      border: 1px solid #353d4e;
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #importFileInput {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .card-actions {
+        width: 100%;
+      }
+      .card-actions .btn-primary {
+        flex: 1 1 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="title-group">
+        <h1>Giveaway Hub — Auto-Synced India Tech &amp; Gaming</h1>
+        <p>GitHub Pages ready &bull; Auto-loads <code>./giveaways.json</code> &bull; Merges with localStorage</p>
+      </div>
+      <div class="header-actions">
+        <span id="syncBadge" class="sync-badge" title="Sync status">
+          <span class="sync-dot"></span>
+          <span id="syncText">Last Synced: Checking...</span>
+        </span>
+        <button id="refreshSyncBtn" type="button" class="btn-sm">Sync Now</button>
+        <button id="toggleAddBtn" type="button" class="btn-primary btn-sm">+ Add Giveaway</button>
+      </div>
+    </header>
+
+    <!-- Public Search Launchers -->
+    <section class="launchers-bar" aria-label="Public Search Launchers">
+      <span class="launchers-label">Search Fresh:</span>
+      <a class="btn btn-sm" target="_blank" rel="noopener noreferrer"
+         href='https://www.google.com/search?q=site%3Agleam.io%20(%22monitor%22%20OR%20%22phone%22%20OR%20%22controller%22%20OR%20%22keyboard%22%20OR%20%22mouse%22%20OR%20%22headset%22%20OR%20%22earbuds%22)%20(%22India%22%20OR%20%22worldwide%22%20OR%20%22global%22)%20-steam%20-key%20-dlc'>
+        Gleam ↗
+      </a>
+      <a class="btn btn-sm" target="_blank" rel="noopener noreferrer"
+         href='https://www.youtube.com/results?search_query=giveaway+(monitor+OR+phone+OR+controller+OR+keyboard+OR+mouse+OR+headset)+(India+OR+worldwide+OR+global)+-steam+-key&sp=CAI%253D'>
+        YouTube ↗
+      </a>
+      <a class="btn btn-sm" target="_blank" rel="noopener noreferrer"
+         href='https://www.google.com/search?q=(site%3Areddit.com%2Fr%2Fgiveaways%20OR%20site%3Areddit.com%2Fr%2FIndianGaming)%20%22giveaway%22%20(%22monitor%22%20OR%20%22phone%22%20OR%20%22controller%22%20OR%20%22keyboard%22%20OR%20%22mouse%22)%20-steam%20-key'>
+        Reddit ↗
+      </a>
+      <a class="btn btn-sm" target="_blank" rel="noopener noreferrer"
+         href='https://x.com/search?q=giveaway%20(monitor%20OR%20phone%20OR%20controller%20OR%20keyboard%20OR%20mouse%20OR%20headset)%20(India%20OR%20worldwide%20OR%20global)%20-steam%20-key&f=live'>
+        X / Twitter ↗
+      </a>
+      <a class="btn btn-sm" target="_blank" rel="noopener noreferrer"
+         href='https://www.google.com/search?q=site%3Ainstagram.com%20%22giveaway%22%20(%22India%22%20OR%20%22worldwide%22)%20(%22phone%22%20OR%20%22monitor%22%20OR%20%22controller%22%20OR%20%22keyboard%22%20OR%20%22earbuds%22)%20-game'>
+        Instagram ↗
+      </a>
+    </section>
+
+    <!-- Quick Add Giveaway Bar / Modal -->
+    <section id="addPanel" class="add-panel" aria-label="Add Giveaway URL">
+      <h2>Add Giveaway URL</h2>
+      <form id="addForm">
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="inputTitle">Prize Title *</label>
+            <input id="inputTitle" type="text" placeholder="e.g. Razer Viper V3 Pro Giveaway" required />
+          </div>
+          <div class="form-field">
+            <label for="inputUrl">Official Giveaway URL *</label>
+            <input id="inputUrl" type="url" placeholder="https://gleam.io/..." required />
+          </div>
+          <div class="form-field">
+            <label for="inputSource">Source (auto-detected)</label>
+            <select id="inputSource">
+              <option value="Gleam">Gleam</option>
+              <option value="Gleam/Directory">Gleam/Directory</option>
+              <option value="YouTube">YouTube</option>
+              <option value="Reddit">Reddit</option>
+              <option value="X">X</option>
+              <option value="Instagram">Instagram</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="inputEligibility">Eligibility</label>
+            <select id="inputEligibility">
+              <option value="Worldwide" selected>Worldwide</option>
+              <option value="India Only">India Only</option>
+              <option value="Check">Check</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="inputDeadline">Deadline (YYYY-MM-DD)</label>
+            <input id="inputDeadline" type="date" />
+          </div>
+          <div class="form-field full">
+            <label for="inputNotes">Notes (optional)</label>
+            <input id="inputNotes" type="text" placeholder="e.g. Found via X search, ends 11:59 PM IST" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button id="cancelAddBtn" type="button">Cancel</button>
+          <button type="submit" class="btn-primary">Save to Local List</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Source Filter Tabs -->
+    <nav class="tabs" id="sourceTabs" aria-label="Source filter tabs">
+      <button type="button" class="tab-btn active" data-tab="All">All</button>
+      <button type="button" class="tab-btn" data-tab="Gleam">Gleam</button>
+      <button type="button" class="tab-btn" data-tab="YouTube">YouTube</button>
+      <button type="button" class="tab-btn" data-tab="Reddit">Reddit</button>
+      <button type="button" class="tab-btn" data-tab="X">X</button>
+      <button type="button" class="tab-btn" data-tab="Instagram">Instagram</button>
+      <button type="button" class="tab-btn" data-tab="Saved/Entered">Saved/Entered</button>
+    </nav>
+
+    <!-- Search Bar -->
+    <section class="search-row" aria-label="Search giveaways">
+      <input id="searchInput" type="search" placeholder="Quick search title, source, eligibility, or notes..." />
+      <label class="toggle-label">
+        <input id="showDismissedToggle" type="checkbox" />
+        Show dismissed
+      </label>
+    </section>
+
+    <!-- Stats -->
+    <div class="stats-line">
+      <span id="statsText">Showing 0 giveaways</span>
+      <span id="totalCounts"></span>
+    </div>
+
+    <!-- List -->
+    <main id="giveawayList" class="list" aria-live="polite"></main>
+
+    <!-- Footer Data Tools -->
+    <footer class="footer-tools">
+      <div class="footer-group">
+        <button id="importBtn" type="button" class="btn-sm">Import JSON</button>
+        <input id="importFileInput" type="file" accept="application/json,.json" />
+        <button id="exportBtn" type="button" class="btn-sm">Export JSON</button>
+        <button id="clearDismissedBtn" type="button" class="btn-sm">Clear Dismissed</button>
+      </div>
+      <div class="footer-note">
+        Expired giveaways are auto-hidden based on today's date. Status &amp; manual additions stay in your browser.
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const MANUAL_STORAGE_KEY = "gh_manual_items_v1";
+      const STATUS_STORAGE_KEY = "gh_status_map_v1";
+      const LAST_SYNC_KEY = "gh_last_sync_v1";
+
+      // Verified December 2026 fallback list (used if ./giveaways.json is not found)
+      const FALLBACK_GIVEAWAYS = [
+        {
+          id: "dec26-msi-12days",
+          title: "MSI Gaming — 2026 12 Days to Get Lucky (Keyboard, Mouse, Headset, PC Parts)",
+          url: "https://gleam.io/giveaways/hbpHY",
+          source: "Gleam",
+          eligibility: "Worldwide",
+          deadline: "2027-01-01",
+          notes: "Official MSI Gaming Gleam campaign featuring PC peripherals & hardware."
+        },
+        {
+          id: "dec26-asus-rog-cetra",
+          title: "ASUS ROG Cetra Open Wireless Earbuds Giveaway",
+          url: "https://giveawaybase.com/category/technology/",
+          source: "Gleam/Directory",
+          eligibility: "Worldwide",
+          deadline: "2026-12-25",
+          notes: "Listed in GiveawayBase Technology directory."
+        },
+        {
+          id: "dec26-gamesir-g7-pro",
+          title: "GameSir G7 Pro 8K PC & Tarantula 8K PC Controller Giveaway",
+          url: "https://giveawaybase.com/category/technology/",
+          source: "Gleam/Directory",
+          eligibility: "Worldwide",
+          deadline: "2026-12-25",
+          notes: "Listed in GiveawayBase Technology directory."
+        },
+        {
+          id: "dec26-ziigaat-samsam",
+          title: "ZiiGaat x 0DiBi SAMSAM Earphones Giveaway",
+          url: "https://giveawaybase.com/category/technology/",
+          source: "Gleam/Directory",
+          eligibility: "Worldwide",
+          deadline: "2027-01-01",
+          notes: "Listed in GiveawayBase Technology directory."
+        },
+        {
+          id: "dec26-ironside-pc",
+          title: "Ironside Computers Lost Cities Gaming PC Giveaway",
+          url: "https://giveawaybase.com/category/technology/",
+          source: "Gleam/Directory",
+          eligibility: "Worldwide",
+          deadline: "2027-03-01",
+          notes: "Listed in GiveawayBase Technology directory."
+        },
+        {
+          id: "dec26-switch-2",
+          title: "New Years Nintendo Switch 2 Giveaway",
+          url: "https://giveawaybase.com/category/technology/",
+          source: "Gleam/Directory",
+          eligibility: "Worldwide",
+          deadline: "2027-01-21",
+          notes: "Listed in GiveawayBase Technology directory."
+        }
+      ];
+
+      // State
+      let remoteItems = [];
+      let manualItems = loadJson(MANUAL_STORAGE_KEY, []);
+      let statusMap = loadJson(STATUS_STORAGE_KEY, {});
+      let mergedItems = [];
+      let activeTab = "All";
+
+      // DOM elements
+      const syncBadge = document.getElementById("syncBadge");
+      const syncText = document.getElementById("syncText");
+      const refreshSyncBtn = document.getElementById("refreshSyncBtn");
+      const toggleAddBtn = document.getElementById("toggleAddBtn");
+      const addPanel = document.getElementById("addPanel");
+      const addForm = document.getElementById("addForm");
+      const cancelAddBtn = document.getElementById("cancelAddBtn");
+
+      const inputTitle = document.getElementById("inputTitle");
+      const inputUrl = document.getElementById("inputUrl");
+      const inputSource = document.getElementById("inputSource");
+      const inputEligibility = document.getElementById("inputEligibility");
+      const inputDeadline = document.getElementById("inputDeadline");
+      const inputNotes = document.getElementById("inputNotes");
+
+      const sourceTabs = document.getElementById("sourceTabs");
+      const searchInput = document.getElementById("searchInput");
+      const showDismissedToggle = document.getElementById("showDismissedToggle");
+      const statsText = document.getElementById("statsText");
+      const totalCounts = document.getElementById("totalCounts");
+      const giveawayList = document.getElementById("giveawayList");
+
+      const importBtn = document.getElementById("importBtn");
+      const importFileInput = document.getElementById("importFileInput");
+      const exportBtn = document.getElementById("exportBtn");
+      const clearDismissedBtn = document.getElementById("clearDismissedBtn");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2500);
+      }
+
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed ?? fallback;
+        } catch (err) {
+          console.error("localStorage read error for", key, err);
+          return fallback;
+        }
+      }
+
+      function saveJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          console.error("localStorage write error for", key, err);
+        }
+      }
+
+      // Normalize URL for deduplication (strip protocol, www, trailing slash, hash)
+      function normalizeUrl(urlStr) {
+        if (!urlStr) return "";
+        try {
+          const u = new URL(urlStr.trim());
+          const host = u.hostname.toLowerCase().replace(/^www\./, "");
+          const path = u.pathname.replace(/\/+$/, "");
+          return host + path + u.search;
+        } catch (e) {
+          return String(urlStr).trim().toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "");
+        }
+      }
+
+      function makeItemKey(item) {
+        // Deduplicate by normalized URL; if directory URL is shared, include normalized title
+        const normUrl = normalizeUrl(item.url);
+        const normTitle = String(item.title || "").trim().toLowerCase();
+        if (normUrl === "giveawaybase.com/category/technology") {
+          return normUrl + "::" + normTitle;
+        }
+        return normUrl;
+      }
+
+      function detectSourceFromUrl(urlStr) {
+        const u = (urlStr || "").toLowerCase();
+        if (u.includes("gleam.io")) return "Gleam";
+        if (u.includes("giveawaybase.com")) return "Gleam/Directory";
+        if (u.includes("youtube.com") || u.includes("youtu.be")) return "YouTube";
+        if (u.includes("reddit.com") || u.includes("redd.it")) return "Reddit";
+        if (u.includes("x.com") || u.includes("twitter.com")) return "X";
+        if (u.includes("instagram.com")) return "Instagram";
+        return "Other";
+      }
+
+      function getDeadlineInfo(deadlineStr) {
+        if (!deadlineStr) {
+          return { text: "No deadline", expired: false, soon: false };
+        }
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const end = new Date(deadlineStr + "T00:00:00");
+        if (isNaN(end.getTime())) {
+          return { text: deadlineStr, expired: false, soon: false };
+        }
+        const diffDays = Math.round((end.getTime() - today.getTime()) / 86400000);
+        if (diffDays < 0) {
+          return { text: "Expired (" + deadlineStr + ")", expired: true, soon: false };
+        }
+        if (diffDays === 0) {
+          return { text: "Ends today", expired: false, soon: true };
+        }
+        if (diffDays === 1) {
+          return { text: "Ends tomorrow", expired: false, soon: true };
+        }
+        return { text: diffDays + "d left (" + deadlineStr + ")", expired: false, soon: diffDays <= 3 };
+      }
+
+      function sourceBadgeClass(source) {
+        const s = (source || "").toLowerCase();
+        if (s.includes("gleam")) return "badge-gleam";
+        if (s.includes("youtube")) return "badge-youtube";
+        if (s.includes("reddit")) return "badge-reddit";
+        if (s === "x" || s.includes("twitter")) return "badge-x";
+        if (s.includes("instagram")) return "badge-instagram";
+        return "badge-other";
+      }
+
+      function eligibilityBadgeClass(elig) {
+        const e = (elig || "").toLowerCase();
+        if (e.includes("india")) return "badge-india";
+        if (e.includes("world") || e.includes("global")) return "badge-worldwide";
+        return "badge-check";
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function rebuildMergedItems() {
+        const seen = new Map();
+
+        // Add remote/fallback items first
+        remoteItems.forEach((raw) => {
+          if (!raw || !raw.title || !raw.url) return;
+          const key = makeItemKey(raw);
+          if (!seen.has(key)) {
+            seen.set(key, {
+              id: raw.id || "rmt-" + key,
+              key: key,
+              title: String(raw.title).trim(),
+              url: String(raw.url).trim(),
+              source: raw.source || detectSourceFromUrl(raw.url),
+              eligibility: raw.eligibility || "Worldwide",
+              deadline: raw.deadline || "",
+              notes: raw.notes ? String(raw.notes).trim() : "",
+              origin: "synced"
+            });
+          }
+        });
+
+        // Merge manually added localStorage entries (deduplicated by normalized URL)
+        manualItems.forEach((raw) => {
+          if (!raw || !raw.title || !raw.url) return;
+          const key = makeItemKey(raw);
+          if (!seen.has(key)) {
+            seen.set(key, {
+              id: raw.id || "man-" + key,
+              key: key,
+              title: String(raw.title).trim(),
+              url: String(raw.url).trim(),
+              source: raw.source || detectSourceFromUrl(raw.url),
+              eligibility: raw.eligibility || "Worldwide",
+              deadline: raw.deadline || "",
+              notes: raw.notes ? String(raw.notes).trim() : "",
+              origin: "manual"
+            });
+          }
+        });
+
+        mergedItems = Array.from(seen.values());
+      }
+
+      function getItemStatus(item) {
+        return statusMap[item.key] || "active";
+      }
+
+      function setItemStatus(item, status) {
+        statusMap[item.key] = status;
+        saveJson(STATUS_STORAGE_KEY, statusMap);
+      }
+
+      function formatSyncTime(isoOrDate) {
+        const d = isoOrDate ? new Date(isoOrDate) : new Date();
+        if (isNaN(d.getTime())) return "Unknown";
+        return d.toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      }
+
+      async function syncFromJson(showFeedback) {
+        syncText.textContent = "Last Synced: Syncing...";
+        syncBadge.classList.remove("is-live");
+
+        try {
+          const response = await fetch("./giveaways.json?t=" + Date.now(), { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error("HTTP " + response.status);
+          }
+          const data = await response.json();
+          const list = Array.isArray(data) ? data : (Array.isArray(data.giveaways) ? data.giveaways : []);
+          const lastUpdated = data && data.last_updated ? data.last_updated : new Date().toISOString();
+
+          remoteItems = list.length > 0 ? list : FALLBACK_GIVEAWAYS;
+          saveJson(LAST_SYNC_KEY, lastUpdated);
+
+          syncBadge.classList.add("is-live");
+          syncText.textContent = "Last Synced: " + formatSyncTime(lastUpdated);
+
+          if (showFeedback) {
+            showToast("Synced " + remoteItems.length + " giveaway(s) from giveaways.json");
+          }
+        } catch (err) {
+          // Graceful fallback when giveaways.json is not present (e.g., opened locally)
+          remoteItems = FALLBACK_GIVEAWAYS;
+          syncBadge.classList.remove("is-live");
+          syncText.textContent = "Last Synced: Fallback (Local)";
+
+          if (showFeedback) {
+            showToast("giveaways.json not found — using built-in Dec 2026 list.");
+          }
+        }
+
+        rebuildMergedItems();
+        render();
+      }
+
+      function matchesTab(item, tab) {
+        const st = getItemStatus(item);
+        if (tab === "All") return true;
+        if (tab === "Saved/Entered") return st === "entered";
+        if (tab === "Gleam") return item.source.toLowerCase().includes("gleam");
+        return item.source.toLowerCase() === tab.toLowerCase();
+      }
+
+      function render() {
+        const query = searchInput.value.trim().toLowerCase();
+        const showDismissed = showDismissedToggle.checked;
+
+        let expiredHidden = 0;
+        let enteredCount = 0;
+        let activeCount = 0;
+
+        const liveItems = mergedItems.filter((item) => {
+          const dl = getDeadlineInfo(item.deadline);
+          if (dl.expired) {
+            expiredHidden++;
+            return false;
+          }
+          const st = getItemStatus(item);
+          if (st === "entered") enteredCount++;
+          else if (st === "active") activeCount++;
+          return true;
+        });
+
+        const filtered = liveItems.filter((item) => {
+          const st = getItemStatus(item);
+          if (!showDismissed && st === "dismissed") return false;
+          if (!matchesTab(item, activeTab)) return false;
+
+          if (query) {
+            const hay = (item.title + " " + item.source + " " + item.eligibility + " " + (item.notes || "")).toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          return true;
+        });
+
+        statsText.textContent =
+          "Showing " + filtered.length + " giveaway(s)" +
+          (expiredHidden > 0 ? " (" + expiredHidden + " expired auto-hidden)" : "");
+        totalCounts.textContent =
+          "Active: " + activeCount + " · Entered: " + enteredCount;
+
+        if (filtered.length === 0) {
+          giveawayList.innerHTML =
+            '<div class="empty-state">No active giveaways match this filter. Try another tab or click <strong>+ Add Giveaway</strong>.</div>';
+          return;
+        }
+
+        giveawayList.innerHTML = filtered.map((item) => {
+          const dl = getDeadlineInfo(item.deadline);
+          const st = getItemStatus(item);
+          const isEntered = st === "entered";
+          const isDismissed = st === "dismissed";
+
+          return `
+            <article class="card ${isEntered ? "is-entered" : ""} ${isDismissed ? "is-dismissed" : ""}" data-key="${escapeHtml(item.key)}">
+              <div class="card-main">
+                <div class="card-title-row">
+                  <span class="card-title">${escapeHtml(item.title)}</span>
+                  ${isEntered ? '<span class="badge badge-entered">Entered</span>' : ""}
+                  ${item.origin === "manual" ? '<span class="badge badge-manual">Manual</span>' : ""}
+                </div>
+                <div class="card-meta">
+                  <span class="badge ${sourceBadgeClass(item.source)}">${escapeHtml(item.source)}</span>
+                  <span class="badge ${eligibilityBadgeClass(item.eligibility)}">${escapeHtml(item.eligibility)}</span>
+                  <span class="badge ${dl.soon ? "badge-soon" : ""}">${escapeHtml(dl.text)}</span>
+                </div>
+                ${item.notes ? `<div class="card-notes">${escapeHtml(item.notes)}</div>` : ""}
+              </div>
+              <div class="card-actions">
+                <a class="btn btn-primary btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" data-action="enter">Enter Now ↗</a>
+                <button type="button" class="btn-sm" data-action="toggle-entered">${isEntered ? "Undo Entered" : "Mark Entered"}</button>
+                <button type="button" class="btn-sm" data-action="toggle-dismiss">${isDismissed ? "Restore" : "Dismiss"}</button>
+                ${item.origin === "manual" ? '<button type="button" class="btn-sm btn-danger" data-action="delete-manual">Delete</button>' : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      // Events
+      refreshSyncBtn.addEventListener("click", () => syncFromJson(true));
+
+      toggleAddBtn.addEventListener("click", () => {
+        const isOpen = addPanel.classList.toggle("open");
+        if (isOpen) inputTitle.focus();
+      });
+
+      cancelAddBtn.addEventListener("click", () => {
+        addPanel.classList.remove("open");
+        addForm.reset();
+      });
+
+      inputUrl.addEventListener("input", () => {
+        const detected = detectSourceFromUrl(inputUrl.value);
+        if (detected !== "Other") {
+          inputSource.value = detected;
+        }
+      });
+
+      addForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = inputTitle.value.trim();
+        const url = inputUrl.value.trim();
+        if (!title || !url) return;
+
+        const newItem = {
+          id: "man-" + Date.now(),
+          title: title,
+          url: url,
+          source: inputSource.value,
+          eligibility: inputEligibility.value,
+          deadline: inputDeadline.value || "",
+          notes: inputNotes.value.trim()
+        };
+
+        manualItems.unshift(newItem);
+        saveJson(MANUAL_STORAGE_KEY, manualItems);
+        rebuildMergedItems();
+        addForm.reset();
+        addPanel.classList.remove("open");
+        render();
+        showToast("Giveaway saved locally.");
+      });
+
+      sourceTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest(".tab-btn");
+        if (!btn) return;
+        activeTab = btn.getAttribute("data-tab");
+        sourceTabs.querySelectorAll(".tab-btn").forEach((el) => {
+          el.classList.toggle("active", el === btn);
+        });
+        render();
+      });
+
+      searchInput.addEventListener("input", render);
+      showDismissedToggle.addEventListener("change", render);
+
+      giveawayList.addEventListener("click", (e) => {
+        const actionEl = e.target.closest("[data-action]");
+        if (!actionEl) return;
+        const card = actionEl.closest(".card");
+        if (!card) return;
+        const key = card.getAttribute("data-key");
+        const item = mergedItems.find((i) => i.key === key);
+        if (!item) return;
+
+        const action = actionEl.getAttribute("data-action");
+        if (action === "enter") {
+          setItemStatus(item, "entered");
+          render();
+          showToast("Opened official link & marked Entered.");
+        } else if (action === "toggle-entered") {
+          setItemStatus(item, getItemStatus(item) === "entered" ? "active" : "entered");
+          render();
+        } else if (action === "toggle-dismiss") {
+          setItemStatus(item, getItemStatus(item) === "dismissed" ? "active" : "dismissed");
+          render();
+        } else if (action === "delete-manual") {
+          manualItems = manualItems.filter((m) => makeItemKey(m) !== key);
+          saveJson(MANUAL_STORAGE_KEY, manualItems);
+          rebuildMergedItems();
+          render();
+          showToast("Manual giveaway deleted.");
+        }
+      });
+
+      clearDismissedBtn.addEventListener("click", () => {
+        let cleared = 0;
+        Object.keys(statusMap).forEach((k) => {
+          if (statusMap[k] === "dismissed") {
+            delete statusMap[k];
+            cleared++;
+          }
+        });
+        saveJson(STATUS_STORAGE_KEY, statusMap);
+        render();
+        showToast(cleared > 0 ? "Restored " + cleared + " dismissed item(s)." : "No dismissed items.");
+      });
+
+      // Export JSON (exports current merged list + statuses cleanly)
+      exportBtn.addEventListener("click", () => {
+        const payload = {
+          last_updated: new Date().toISOString(),
+          giveaways: mergedItems.map((i) => ({
+            id: i.id,
+            title: i.title,
+            url: i.url,
+            source: i.source,
+            eligibility: i.eligibility,
+            deadline: i.deadline,
+            notes: i.notes
+          }))
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "giveaways.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Exported giveaways.json (" + payload.giveaways.length + " items).");
+      });
+
+      // Import JSON into manualItems (accepts array or { giveaways: [...] })
+      importBtn.addEventListener("click", () => {
+        importFileInput.value = "";
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.giveaways) ? parsed.giveaways : null);
+            if (!list) {
+              showToast("Invalid JSON format.");
+              return;
+            }
+            const existingKeys = new Set(mergedItems.map((i) => i.key));
+            let added = 0;
+            list.forEach((raw) => {
+              if (!raw || !raw.title || !raw.url) return;
+              const k = makeItemKey(raw);
+              if (existingKeys.has(k)) return;
+              existingKeys.add(k);
+              manualItems.unshift({
+                id: raw.id || "imp-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+                title: String(raw.title).trim(),
+                url: String(raw.url).trim(),
+                source: raw.source || detectSourceFromUrl(raw.url),
+                eligibility: raw.eligibility || "Worldwide",
+                deadline: raw.deadline || "",
+                notes: raw.notes ? String(raw.notes).trim() : ""
+              });
+              added++;
+            });
+            saveJson(MANUAL_STORAGE_KEY, manualItems);
+            rebuildMergedItems();
+            render();
+            showToast("Imported " + added + " new giveaway(s).");
+          } catch (err) {
+            console.error(err);
+            showToast("Could not parse JSON file.");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Initial load
+      syncFromJson(false);
+    })();
+  </script>
+</body>
+</html>
