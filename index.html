@@ -904,8 +904,8 @@
             throw new Error("HTTP " + response.status);
           }
           const data = await response.json();
-          const list = Array.isArray(data) ? data : (Array.isArray(data.giveaways) ? data.giveaways : []);
-          const lastUpdated = data && data.last_updated ? data.last_updated : new Date().toISOString();
+          const list = Array.isArray(data) ? data : (Array.isArray(data.giveaways) ? data.giveaways : (Array.isArray(data.items) ? data.items : []));
+          const lastUpdated = (data && (data.last_updated || data.lastUpdated)) ? (data.last_updated || data.lastUpdated) : new Date().toISOString();
 
           remoteItems = list.length > 0 ? list : FALLBACK_GIVEAWAYS;
           saveJson(LAST_SYNC_KEY, lastUpdated);
